@@ -10,53 +10,61 @@
      address, on other files in the repo, or on web fonts. Dates are repeated from index.html:
      change LMP, DUE and the milestone text in both files. -->
 <style>
-/* Laid out in whole pixels for an 800 x 480, 1-bit panel. The panel has no grey, so any stroke that
-   lands between two pixels is dropped: keep every size, gap and line height an integer, and keep
-   small text bold so each stem covers at least one full pixel column. */
+/* Built for an 800 x 480, 1-bit panel, which has no grey. Three rules keep the text clean:
+   1. Text uses TRMNL's own pixel fonts at their native sizes (16 and 21 px, or exactly double),
+      loaded from trmnl.com. They are drawn on the pixel grid, so nothing needs smoothing.
+   2. Every size, gap and line height is a whole number of pixels, and the script at the bottom
+      nudges centred and right-aligned text onto whole pixels.
+   3. The filter on .frame turns whatever is left (the big number, or fallback fonts if TRMNL's
+      fail to load) into pure black and white here, keeping any pixel about one-third ink or more,
+      so the display service has no thin grey strokes to drop. */
+@font-face{font-family:"TRMNL16";font-weight:400;font-display:block;src:url("https://trmnl.com/fonts/TRMNL16-Regular.woff2") format("woff2")}
+@font-face{font-family:"TRMNL16";font-weight:700;font-display:block;src:url("https://trmnl.com/fonts/TRMNL16-Bold.woff2") format("woff2")}
+@font-face{font-family:"TRMNL21";font-weight:700;font-display:block;src:url("https://trmnl.com/fonts/TRMNL21-Bold.woff2") format("woff2")}
 :root{
+  --p16:"TRMNL16",ui-monospace,Menlo,"DejaVu Sans Mono","Liberation Mono","Courier New",monospace;
+  --p21:"TRMNL21","Helvetica Neue",Arial,"Liberation Sans",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,"DejaVu Sans Mono","Liberation Mono","Courier New",monospace;
-  --sans:"IBM Plex Sans Condensed","Helvetica Neue","Arial Narrow",Arial,"Liberation Sans",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{width:800px;height:480px;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--sans);text-rendering:optimizeSpeed;font-kerning:none}
-/* The display service turns the picture into pure black and white at about 50% grey, which drops
-   any thin stroke the browser smoothed across two pixels. This filter does the black-and-white step
-   here first, with the cut-off moved so a pixel that is about one-third ink or more goes black. */
+html,body{width:800px;height:480px;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--p16);text-rendering:optimizeSpeed;font-kerning:none}
 .frame{filter:brightness(.75) contrast(60);background:#fff;
-  width:800px;height:480px;padding:16px 20px;display:grid;grid-template-columns:400px 340px;grid-template-rows:24px 410px;gap:14px 20px}
-.label{font:700 14px/16px var(--mono);letter-spacing:1px;text-transform:uppercase}
+  width:800px;height:480px;padding:16px 20px;display:grid;grid-template-columns:380px 360px;grid-template-rows:24px 410px;gap:14px 20px}
+.label{font:700 16px/16px var(--p16);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
 .panel{border:2px solid #000;border-radius:8px}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
-h1{font:700 22px/24px var(--sans);margin:0}
-.status{display:flex;align-items:center;gap:8px;font:700 14px/16px var(--mono);letter-spacing:1px;white-space:nowrap}
+h1{font:700 21px/24px var(--p21);margin:0}
+.status{display:flex;align-items:center;gap:8px;font:700 16px/16px var(--p16);letter-spacing:1px;white-space:nowrap}
 .status i{width:8px;height:8px;border-radius:50%;background:#000}
-.clock{padding:16px;text-align:center}
-.sign{font:700 24px/26px var(--mono);letter-spacing:2px;margin-top:8px}
-.cell{margin-top:18px;border:2px solid #000;border-radius:6px;padding:14px 0 12px}
+.clock{padding:16px}
+.clock .label,.sign,.target{display:table;margin-left:auto;margin-right:auto}
+.sign{font:700 42px/42px var(--p21);letter-spacing:2px;margin-top:8px}
+.cell{margin-top:12px;border:2px solid #000;border-radius:6px;padding:10px 0 8px;text-align:center}
 .cell b{display:block;font:700 136px/136px var(--mono);font-variant-numeric:tabular-nums}
-.cell .label{display:block;margin-top:8px}
-.weeks{margin-top:18px;display:flex;justify-content:center;align-items:baseline;gap:10px;border:2px solid #000;border-radius:6px;padding:10px 0;height:58px}
-.weeks b{font:700 34px/34px var(--mono);font-variant-numeric:tabular-nums}
+.cell .label{margin-top:8px}
+.weeks{margin-top:12px;display:flex;justify-content:center;align-items:baseline;gap:10px;border:2px solid #000;border-radius:6px;padding:10px 0;height:66px}
+.weeks b{font:700 42px/42px var(--p21)}
+.weeks .label{margin:0}
 .weeks b+.label{margin-right:12px}
-.target{margin-top:20px;font:600 16px/20px var(--sans);white-space:nowrap}
+.target{margin-top:16px;font:400 16px/16px var(--p16);white-space:nowrap}
 .target strong{font-weight:700}
 .side{display:flex;flex-direction:column;gap:12px}
 .met{height:134px;padding:15px 14px}
 .metrow{display:flex;justify-content:space-between;align-items:center;height:24px}
 .metrow+.bar{margin-top:10px}
-.metrow b{font:700 22px/24px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.metrow em{font:700 20px/22px var(--sans);font-style:normal;white-space:nowrap}
+.metrow b{font:700 21px/24px var(--p21);white-space:nowrap}
+.metrow em{font:700 16px/16px var(--p16);font-style:normal;white-space:nowrap}
 .metrow:last-child{height:22px;margin-top:10px}
 .bar{height:10px;border-radius:5px;border:2px solid #000;overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:#000}
-.ticks{margin-top:8px;display:flex;justify-content:space-between;font:700 14px/16px var(--mono)}
+.ticks{margin-top:8px;display:flex;justify-content:space-between;font:400 16px/16px var(--p16)}
 .events{height:264px;padding:2px 14px}
 .ev{height:64px;padding-top:11px;display:grid;grid-template-columns:1fr auto;align-content:start;gap:2px 8px;border-bottom:2px solid #000}
 .ev:last-child{border-bottom:0}
-.ev .name{font:700 20px/22px var(--sans);white-space:nowrap}
-.ev .when{font:700 15px/16px var(--mono)}
-.ev .t{grid-row:span 2;align-self:center;font:700 16px/18px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev .name{font:700 21px/22px var(--p21);white-space:nowrap}
+.ev .when{font:400 16px/16px var(--p16)}
+.ev .t{grid-row:span 2;align-self:center;font:700 16px/18px var(--p16);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -105,7 +113,7 @@ h1{font:700 22px/24px var(--sans);margin:0}
     $('d').textContent=days;
     $('wk').textContent=Math.floor(days/7);
     $('wd').textContent=days%7;
-    $('wd').nextElementSibling.textContent=past?'Days past target':'Days to go';
+    $('wd').nextElementSibling.textContent=past?'Days past':'Days to go';
     var gd=Math.max(0,Math.floor((now-LMP)/DAY));
     $('met').textContent=Math.floor(gd/7)+'w '+(gd%7)+'d';
     $('bar').style.width=Math.min(100,gd/280*100).toFixed(1)+'%';
@@ -113,10 +121,27 @@ h1{font:700 22px/24px var(--sans);margin:0}
     var evs=document.querySelectorAll('#events .ev');
     for(var i=0;i<evs.length;i++){
       var ms=LMP+evs[i].getAttribute('data-day')*DAY-now, t=evs[i].querySelector('.t');
-      t.textContent=ms<=0?'COMPLETE':'T-'+Math.floor(ms/DAY)+'d';
+      t.textContent=ms<=0?'DONE':'T-'+Math.floor(ms/DAY)+'d';
     }
   }
-  tick(); setInterval(tick,60000);
+  /* Move each piece of text so its left edge and baseline sit on whole pixels. */
+  var SNAP='h1,.label,.sign,.status,.weeks b,.target,.metrow b,.metrow em,.ticks span,.ev .name,.ev .when,.ev .t';
+  function snap(){
+    var els=document.querySelectorAll(SNAP);
+    for(var i=0;i<els.length;i++){
+      var e=els[i]; e.style.position='relative'; e.style.left='0px'; e.style.top='0px';
+      var probe=document.createElement('span');
+      probe.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';
+      e.appendChild(probe);
+      var x=e.getBoundingClientRect().left, y=probe.getBoundingClientRect().bottom;
+      e.removeChild(probe);
+      e.style.left=(Math.round(x)-x)+'px'; e.style.top=(Math.round(y)-y)+'px';
+    }
+  }
+  function update(){tick();snap()}
+  update(); setInterval(update,60000);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(snap);
+  window.addEventListener('load',snap);
 })();
 </script>
 </body>
