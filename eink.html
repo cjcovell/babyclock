@@ -20,7 +20,11 @@
 }
 *{box-sizing:border-box}
 html,body{width:800px;height:480px;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--sans);text-rendering:optimizeSpeed;font-kerning:none}
-.frame{width:800px;height:480px;padding:16px 20px;display:grid;grid-template-columns:400px 340px;grid-template-rows:24px 410px;gap:14px 20px}
+/* The display service turns the picture into pure black and white at about 50% grey, which drops
+   any thin stroke the browser smoothed across two pixels. This filter does the black-and-white step
+   here first, with the cut-off moved so a pixel that is about one-third ink or more goes black. */
+.frame{filter:brightness(.75) contrast(60);background:#fff;
+  width:800px;height:480px;padding:16px 20px;display:grid;grid-template-columns:400px 340px;grid-template-rows:24px 410px;gap:14px 20px}
 .label{font:700 14px/16px var(--mono);letter-spacing:1px;text-transform:uppercase}
 .panel{border:2px solid #000;border-radius:8px}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
