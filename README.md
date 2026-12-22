@@ -1,6 +1,6 @@
 # Baby Clock
 
-**Version** 1.0 · **Date** 2026-12-21 22:34 EST · **Author** CJ Covell · **Drafted with** Claude Code (Claude Fable 5.2)
+**Version** 1.1 · **Date** 2026-12-21 23:45 EST · **Created** 2026-12-21 22:34 EST · **Author** CJ Covell · **Drafted with** Claude Code (Claude Fable 5.2)
 
 A mission-control countdown to an estimated due date. Static files, no build step, served by GitHub Pages at https://cjcovell.github.io/babyclock/.
 
@@ -13,6 +13,10 @@ Switch with the Auto / 16:9 button. The choice is saved on the device. A link ca
 
 - `?mode=tv` opens in 16:9
 - `?mode=auto` opens in Auto
+
+## E-ink display
+
+`?mode=eink` is a black-and-white view for an e-ink display that takes a picture of the page on a schedule, such as a TRMNL with its Screenshot plugin. It fills the viewport (800 x 480 on the display), shows days instead of a ticking clock, and has no controls. It is link-only and is never saved as the device's choice.
 
 ## iPhone
 

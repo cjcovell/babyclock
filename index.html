@@ -18,7 +18,7 @@
 (function(){
   var m=null, q=null;
   try{q=new URLSearchParams(location.search).get('mode')}catch(e){}
-  if(q==='tv'||q==='auto')m=q;
+  if(q==='tv'||q==='auto'||q==='eink')m=q;   /* eink is link-only and never saved */
   if(!m){try{var s=localStorage.getItem('babyclock-mode');if(s==='tv'||s==='auto')m=s}catch(e){}}
   document.documentElement.dataset.mode=m||'auto';
   /* An icon added from ?mode=tv should open in TV mode, so point it at a manifest that starts there. */
@@ -74,6 +74,24 @@ html[data-mode=auto] .frame{--f1:10px;--f2:12px;--f3:16px;--fp:6px;min-height:mi
   html[data-mode=auto] .met{gap:12px}
   html[data-mode=auto] .ev{padding:12px 0}
 }
+/* E-ink mode (?mode=eink): for a black-and-white display that takes a picture of the page every so
+   often. Fills the viewport (800 x 480 on the display), black on white, days only, no controls. */
+html[data-mode=eink]{--bg:#fff;--panel:#fff;--line:#000;--well:#fff;--ink:#000;--dim:#000;--amber:#000;--rose:#000;--go:#000;background:#fff;color-scheme:light}
+html[data-mode=eink],html[data-mode=eink] body{height:var(--vh);overflow:hidden}
+html[data-mode=eink] body{padding:0}
+html[data-mode=eink] .stage{width:100vw;height:var(--vh);container-type:size}
+html[data-mode=eink] .frame{--f1:13px;--f2:17px;--f3:22px;height:100%;padding:calc(var(--u)*2) calc(var(--u)*2.5);grid-template-columns:1.25fr 1fr}
+html[data-mode=eink] .ctls{display:none}
+html[data-mode=eink] .status i{animation:none}
+html[data-mode=eink] .label,html[data-mode=eink] .status{letter-spacing:.06em;font-weight:600}
+html[data-mode=eink] .panel,html[data-mode=eink] .cell,html[data-mode=eink] .weeks,html[data-mode=eink] .bar{border-width:2px}
+html[data-mode=eink] .digits{grid-template-columns:1fr}
+html[data-mode=eink] .cell:not(:first-child){display:none}
+html[data-mode=eink] .cell b{font-size:calc(var(--u)*17);text-shadow:none}
+html[data-mode=eink] .bar span{background:#000}
+html[data-mode=eink] .ev,html[data-mode=eink] .ev:last-child{border-bottom-width:2px}
+html[data-mode=eink] .ev:last-child{border-bottom:0}
+html[data-mode=eink] .ev .when,html[data-mode=eink] .ticks{font-weight:500}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -247,7 +265,7 @@ html.idle .ctls{opacity:0;pointer-events:none}
     try{localStorage.setItem('babyclock-mode',m)}catch(e){}
     apply(m);
   });
-  apply(root.dataset.mode==='tv'?'tv':'auto');
+  if(root.dataset.mode!=='eink')apply(root.dataset.mode==='tv'?'tv':'auto');
 
   /* Full screen button: only where the browser can do it, and never in a Home Screen web app. */
   var req=root.requestFullscreen||root.webkitRequestFullscreen;
