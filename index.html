@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="T-minus">
+<meta name="theme-color" content="#000000">
+<title>T-minus baby</title>
+<link rel="manifest" id="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script>
+/* Pick the display mode before first paint: ?mode= wins, then the saved choice, then auto. */
+(function(){
+  var m=null, q=null;
+  try{q=new URLSearchParams(location.search).get('mode')}catch(e){}
+  if(q==='tv'||q==='auto')m=q;
+  if(!m){try{var s=localStorage.getItem('babyclock-mode');if(s==='tv'||s==='auto')m=s}catch(e){}}
+  document.documentElement.dataset.mode=m||'auto';
+  /* An icon added from ?mode=tv should open in TV mode, so point it at a manifest that starts there. */
+  if(q==='tv')document.getElementById('manifest').href='manifest-tv.webmanifest';
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Every size is a multiple of --u, set on .frame. In 16:9 mode --u is 1% of a fixed stage, so the
+     whole screen scales together. In auto mode --u follows the stage width and the --f floors keep
+     small text readable. */
+  --bg:#0d1420; --panel:#141e2e; --line:#24324a; --well:#0a0f18;
+  --ink:#dfe6f1; --dim:#8494ad; --amber:#ffb547; --rose:#f29bb4; --go:#6fd3a5;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"IBM Plex Sans Condensed","Helvetica Neue",Arial,sans-serif;
+  --vh:100vh;
+  --sw:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  --sh:calc(var(--vh) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  color-scheme:dark;
+}
+@supports (height:100dvh){:root{--vh:100dvh}}
+*{box-sizing:border-box}
+html{background:#000;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:var(--vh);display:grid;place-items:center;color:var(--ink);font-family:var(--sans);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.stage{background:var(--bg)}
+.frame{--u:1cqw;--f1:0px;--f2:0px;--f3:0px;--fp:0px;
+  padding:calc(var(--u)*3) calc(var(--u)*3.5);display:grid;grid-template-columns:1.65fr 1fr;grid-template-rows:auto 1fr;gap:calc(var(--u)*2) calc(var(--u)*2.5)}
+.label{font:500 max(calc(var(--u)*1.05),var(--f1))/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.panel{background:var(--panel);border:max(calc(var(--u)*.1),1px) solid var(--line);border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.8)}
+
+/* 16:9 mode: fixed stage, letterboxed on black, inside the safe area. No scroll. */
+html[data-mode=tv],html[data-mode=tv] body{height:var(--vh);overflow:hidden}
+html[data-mode=tv] .stage{width:min(var(--sw),calc(var(--sh)*16/9));aspect-ratio:16/9;container-type:size}
+html[data-mode=tv] .frame{height:100%}
+
+/* Auto mode: two columns, capped and centered; fills a 16:9 box when the window has room for one. */
+html[data-mode=auto]{background:var(--bg)}
+html[data-mode=auto] body{overflow-x:hidden}
+html[data-mode=auto] .stage{width:100%;max-width:1440px;container-type:inline-size}
+html[data-mode=auto] .frame{--f1:10px;--f2:12px;--f3:16px;--fp:6px;min-height:min(var(--sh),56.25cqw)}
+
+/* Auto mode on a phone in portrait (or any narrow window): one column, page may scroll. */
+@media (max-width:599px),(orientation:portrait) and (max-width:899px){
+  html[data-mode=auto] body{align-items:start}
+  html[data-mode=auto] .stage{max-width:660px}
+  html[data-mode=auto] .frame{--u:1.6cqw;--f1:11px;--f2:15px;--f3:19px;--fp:9px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0;gap:calc(var(--u)*2.5)}
+  html[data-mode=auto] header{flex-wrap:wrap;gap:12px 16px}
+  html[data-mode=auto] .clock{gap:calc(var(--u)*2.4)}
+  html[data-mode=auto] .weeks{flex-wrap:wrap;row-gap:8px}
+  html[data-mode=auto] .side{gap:calc(var(--u)*2.5)}
+  html[data-mode=auto] .met{gap:12px}
+  html[data-mode=auto] .ev{padding:12px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage"><div class="frame">
+
+<style>
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+h1{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--sans);margin:0;letter-spacing:.02em}
+.status{display:flex;align-items:center;gap:calc(var(--u)*.8);font:500 max(calc(var(--u)*1.2),var(--f1))/1 var(--mono);letter-spacing:.12em;color:var(--go);white-space:nowrap}
+.status i{width:max(calc(var(--u)*.9),8px);height:max(calc(var(--u)*.9),8px);border-radius:50%;background:var(--go);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.right{display:flex;align-items:center;gap:max(calc(var(--u)*2),12px)}
+.ctls{display:flex;align-items:center;gap:max(calc(var(--u)*.8),8px);transition:opacity .4s}
+.ctl{font:500 max(calc(var(--u)*1.1),var(--f1))/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:max(calc(var(--u)*.1),1px) solid var(--line);border-radius:calc(var(--u)*.6);padding:max(calc(var(--u)*.9),var(--fp)) max(calc(var(--u)*1.3),var(--fp));cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.ctl:focus-visible{outline:max(calc(var(--u)*.2),2px) solid var(--amber)}
+.ctl[hidden]{display:none}
+:fullscreen .fs{display:none}
+:-webkit-full-screen .fs{display:none}
+.mode span{color:var(--dim)}
+.mode span+span{margin-left:.9em}
+html[data-mode=auto] .mode .m-auto,html[data-mode=tv] .mode .m-tv{color:var(--amber)}
+/* 16:9 mode hides the controls after a few idle seconds; any tap or mouse move brings them back. */
+html.idle{cursor:none}
+html.idle .ctls{opacity:0;pointer-events:none}
+</style>
+<header>
+  <h1>Mission: Baby Girl</h1>
+  <div class="right">
+    <div class="ctls">
+      <button class="ctl mode" id="mode" type="button"><span class="m-auto">Auto</span><span class="m-tv">16:9</span></button>
+      <button class="ctl fs" id="fs" type="button" hidden>Full screen</button>
+    </div>
+    <div class="status"><i></i><span id="status">GO FOR LAUNCH</span></div>
+  </div>
+</header>
+
+<style>
+.clock{display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:calc(var(--u)*2.2)}
+.sign{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--mono);color:var(--amber);letter-spacing:.1em;margin-top:calc(var(--u)*1.2)}
+.digits{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.2)}
+.cell{background:var(--well);border:max(calc(var(--u)*.1),1px) solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.8) calc(var(--u)*.3) calc(var(--u)*1.3);display:flex;flex-direction:column;gap:calc(var(--u)*1.1);align-items:center}
+.cell b{font:600 calc(var(--u)*8.6)/1 var(--mono);color:var(--amber);font-variant-numeric:tabular-nums;text-shadow:0 0 calc(var(--u)*2.5) rgba(255,181,71,.35)}
+.weeks{display:flex;justify-content:center;align-items:baseline;gap:calc(var(--u)*1.2);background:var(--well);border:max(calc(var(--u)*.1),1px) solid var(--line);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.3)}
+.weeks b{font:600 calc(var(--u)*4.2)/1 var(--mono);color:var(--rose);font-variant-numeric:tabular-nums}
+.weeks b+.label{margin-right:calc(var(--u)*1.6)}
+.weeks .label{font-size:max(calc(var(--u)*1.3),var(--f1))}
+.target{font:400 max(calc(var(--u)*1.4),var(--f2))/1.3 var(--sans);color:var(--dim)}
+.target strong{color:var(--ink);font-weight:500}
+</style>
+<section class="panel clock">
+  <div>
+    <div class="label">Countdown to estimated due date</div>
+    <div class="sign" id="sign">T-MINUS</div>
+  </div>
+  <div class="digits">
+    <div class="cell"><b id="d">--</b><span class="label">Days</span></div>
+    <div class="cell"><b id="h">--</b><span class="label">Hrs</span></div>
+    <div class="cell"><b id="m">--</b><span class="label">Min</span></div>
+    <div class="cell"><b id="s">--</b><span class="label">Sec</span></div>
+  </div>
+  <div class="weeks">
+    <b id="wk">--</b><span class="label">Weeks</span>
+    <b id="wd">-</b><span class="label">Days to go</span>
+  </div>
+  <div class="target">Target: <strong>Sunday, March 21, 2027</strong>, 00:00 Eastern</div>
+</section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);min-height:0;min-width:0}
+.met{display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
+.metrow{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*1)}
+.metrow b{font:600 max(calc(var(--u)*2.6),var(--f3))/1 var(--mono);color:var(--rose);font-variant-numeric:tabular-nums;white-space:nowrap}
+.metrow em{font:500 max(calc(var(--u)*1.5),var(--f2))/1 var(--sans);font-style:normal;white-space:nowrap}
+.bar{height:max(calc(var(--u)*1),8px);border-radius:calc(var(--u)*.5);background:var(--well);border:max(calc(var(--u)*.1),1px) solid var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--amber))}
+.ticks{display:flex;justify-content:space-between;font:400 max(calc(var(--u)*.95),var(--f1))/1 var(--mono);color:var(--dim)}
+.events{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*1.8)}
+.ev{flex:1;display:grid;grid-template-columns:1fr auto;align-content:center;gap:calc(var(--u)*.4) calc(var(--u)*1);border-bottom:max(calc(var(--u)*.1),1px) solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .name{font:500 max(calc(var(--u)*1.6),var(--f2))/1.2 var(--sans)}
+.ev .when{font:400 max(calc(var(--u)*1.05),var(--f1))/1.2 var(--mono);color:var(--dim)}
+.ev .t{grid-row:span 2;align-self:center;font:600 max(calc(var(--u)*1.6),var(--f2))/1 var(--mono);color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev.done .name{color:var(--dim)}
+.ev.done .t{color:var(--go)}
+</style>
+<div class="side">
+  <section class="panel met">
+    <div class="metrow"><span class="label">Mission elapsed time</span><b id="met">--w -d</b></div>
+    <div class="bar"><span id="bar"></span></div>
+    <div class="ticks"><span>0w</span><span>13w</span><span>28w</span><span>40w</span></div>
+    <div class="metrow"><span class="label">Flight phase</span><em id="phase">&nbsp;</em></div>
+  </section>
+  <section class="panel events" id="events">
+    <div class="ev" data-day="196"><span class="name">Third trimester begins</span><span class="t">&nbsp;</span><span class="when">Week 28 · Dec 27, 2026</span></div>
+    <div class="ev" data-day="259"><span class="name">Early term</span><span class="t">&nbsp;</span><span class="when">Week 37 · Feb 28, 2027</span></div>
+    <div class="ev" data-day="273"><span class="name">Full term</span><span class="t">&nbsp;</span><span class="when">Week 39 · Mar 14, 2027</span></div>
+    <div class="ev" data-day="280"><span class="name">Estimated due date</span><span class="t">&nbsp;</span><span class="when">Week 40 · Mar 21, 2027</span></div>
+  </section>
+</div>
+
+</div></div>
+<script>
+(function(){
+  var DAY=86400000;
+  var LMP=Date.UTC(2026,5,14,4,0,0);      // June 14, 2026 00:00 Eastern
+  var DUE=Date.UTC(2027,2,21,4,0,0);      // March 21, 2027 00:00 Eastern
+  var $=function(i){return document.getElementById(i)};
+  var p=function(n){return String(n).padStart(2,'0')};
+  function tick(){
+    var now=Date.now(), diff=DUE-now, past=diff<0, a=Math.abs(diff), days=Math.floor(a/DAY);
+    $('sign').textContent=past?'T-PLUS':'T-MINUS';
+    $('status').textContent=past?'AWAITING LIFTOFF':'GO FOR LAUNCH';
+    $('d').textContent=days;
+    $('h').textContent=p(Math.floor(a%DAY/3600000));
+    $('m').textContent=p(Math.floor(a%3600000/60000));
+    $('s').textContent=p(Math.floor(a%60000/1000));
+    $('wk').textContent=Math.floor(days/7);
+    $('wd').textContent=days%7;
+    $('wd').nextElementSibling.textContent=past?'Days past target':'Days to go';
+    var gd=Math.max(0,Math.floor((now-LMP)/DAY));
+    $('met').textContent=Math.floor(gd/7)+'w '+(gd%7)+'d';
+    $('bar').style.width=Math.min(100,gd/280*100).toFixed(1)+'%';
+    $('phase').textContent=gd<91?'First trimester':gd<196?'Second trimester':gd<280?'Third trimester':'Past target date';
+    document.querySelectorAll('#events .ev').forEach(function(e){
+      var ms=LMP+e.dataset.day*DAY-now, t=e.querySelector('.t');
+      if(ms<=0){e.classList.add('done');t.textContent='COMPLETE';}
+      else t.textContent='T-'+Math.floor(ms/DAY)+'d';
+    });
+  }
+  tick(); setInterval(tick,1000);
+
+  var root=document.documentElement, modeBtn=$('mode'), fsBtn=$('fs');
+
+  /* Screen wake lock: held only in 16:9 mode, asked for again when the page comes back into view. */
+  var lock=null;
+  function wake(){
+    if(root.dataset.mode!=='tv'||document.visibilityState!=='visible'||lock)return;
+    try{
+      if(!navigator.wakeLock)return;
+      navigator.wakeLock.request('screen').then(function(l){
+        lock=l; l.addEventListener('release',function(){if(lock===l)lock=null});
+        if(root.dataset.mode!=='tv')unwake();
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function unwake(){var l=lock;lock=null;if(l){try{l.release().catch(function(){})}catch(e){}}}
+  document.addEventListener('visibilitychange',wake);
+
+  /* Controls fade after 4 idle seconds in 16:9 mode. A tap on a faded control only wakes it. */
+  var timer=null;
+  function poke(){
+    clearTimeout(timer); root.classList.remove('idle');
+    if(root.dataset.mode==='tv')timer=setTimeout(function(){
+      if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+      root.classList.add('idle');
+    },4000);
+  }
+  ['pointerdown','pointermove','mousemove','touchstart','keydown'].forEach(function(n){
+    window.addEventListener(n,poke,{passive:true});
+  });
+
+  function apply(m){
+    root.dataset.mode=m;
+    modeBtn.setAttribute('aria-label','Display mode: '+(m==='tv'?'16:9':'Auto')+'. Switch to '+(m==='tv'?'Auto':'16:9')+'.');
+    if(m==='tv')wake();else unwake();
+    poke();
+  }
+  modeBtn.addEventListener('click',function(){
+    var m=root.dataset.mode==='tv'?'auto':'tv';
+    try{localStorage.setItem('babyclock-mode',m)}catch(e){}
+    apply(m);
+  });
+  apply(root.dataset.mode==='tv'?'tv':'auto');
+
+  /* Full screen button: only where the browser can do it, and never in a Home Screen web app. */
+  var req=root.requestFullscreen||root.webkitRequestFullscreen;
+  var standalone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  var can=req&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!standalone;
+  if(can){fsBtn.hidden=false;fsBtn.addEventListener('click',function(){try{var q=req.call(root);if(q&&q.catch)q.catch(function(){fsBtn.hidden=true})}catch(e){fsBtn.hidden=true}})}
+})();
+</script>
+</body>
+</html>
