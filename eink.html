@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>T-minus baby (e-ink)</title>
+<!-- Standalone e-ink page for a display that screenshots a URL on a schedule (TRMNL Screenshot plugin).
+     Such a service may copy this HTML into its own browser, so nothing here depends on the page's
+     address, on other files in the repo, or on web fonts. Dates are repeated from index.html:
+     change LMP, DUE and the milestone text in both files. -->
+<style>
+:root{
+  --u:1vw; --f1:13px; --f2:17px; --f3:22px;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,"DejaVu Sans Mono","Liberation Mono","Courier New",monospace;
+  --sans:"IBM Plex Sans Condensed","Helvetica Neue","Arial Narrow",Arial,"Liberation Sans",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100vh;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--sans)}
+.frame{height:100%;padding:calc(var(--u)*2) calc(var(--u)*2.5);display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:calc(var(--u)*2) calc(var(--u)*2.5)}
+.label{font:600 max(calc(var(--u)*1.05),var(--f1))/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.panel{border:2px solid #000;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.8)}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+h1{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--sans);margin:0;letter-spacing:.02em}
+.status{display:flex;align-items:center;gap:calc(var(--u)*.8);font:600 max(calc(var(--u)*1.2),var(--f1))/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
+.status i{width:max(calc(var(--u)*.9),8px);height:max(calc(var(--u)*.9),8px);border-radius:50%;background:#000}
+.clock{display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:calc(var(--u)*2.2)}
+.sign{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--mono);letter-spacing:.1em;margin-top:calc(var(--u)*1.2)}
+.cell{border:2px solid #000;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.8) calc(var(--u)*.3) calc(var(--u)*1.3);display:flex;flex-direction:column;gap:calc(var(--u)*1.1);align-items:center}
+.cell b{font:600 calc(var(--u)*17)/1 var(--mono);font-variant-numeric:tabular-nums}
+.weeks{display:flex;justify-content:center;align-items:baseline;gap:calc(var(--u)*1.2);border:2px solid #000;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.3)}
+.weeks b{font:600 calc(var(--u)*4.2)/1 var(--mono);font-variant-numeric:tabular-nums}
+.weeks b+.label{margin-right:calc(var(--u)*1.6)}
+.weeks .label{font-size:max(calc(var(--u)*1.3),var(--f1))}
+.target{font:400 max(calc(var(--u)*1.4),var(--f2))/1.3 var(--sans)}
+.target strong{font-weight:600}
+.side{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);min-height:0;min-width:0}
+.met{display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
+.metrow{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*1)}
+.metrow b{font:600 max(calc(var(--u)*2.6),var(--f3))/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.metrow em{font:500 max(calc(var(--u)*1.5),var(--f2))/1 var(--sans);font-style:normal;white-space:nowrap}
+.bar{height:max(calc(var(--u)*1),8px);border-radius:calc(var(--u)*.5);border:2px solid #000;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:#000}
+.ticks{display:flex;justify-content:space-between;font:500 max(calc(var(--u)*.95),var(--f1))/1 var(--mono)}
+.events{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*1.8)}
+.ev{flex:1;display:grid;grid-template-columns:1fr auto;align-content:center;gap:calc(var(--u)*.4) calc(var(--u)*1);border-bottom:2px solid #000}
+.ev:last-child{border-bottom:0}
+.ev .name{font:500 max(calc(var(--u)*1.6),var(--f2))/1.2 var(--sans)}
+.ev .when{font:500 max(calc(var(--u)*1.05),var(--f1))/1.2 var(--mono)}
+.ev .t{grid-row:span 2;align-self:center;font:600 max(calc(var(--u)*1.6),var(--f2))/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="frame">
+<header>
+  <h1>Mission: Baby Girl</h1>
+  <div class="status"><i></i><span id="status">GO FOR LAUNCH</span></div>
+</header>
+<section class="panel clock">
+  <div>
+    <div class="label">Countdown to estimated due date</div>
+    <div class="sign" id="sign">T-MINUS</div>
+  </div>
+  <div class="cell"><b id="d">--</b><span class="label">Days</span></div>
+  <div class="weeks">
+    <b id="wk">--</b><span class="label">Weeks</span>
+    <b id="wd">-</b><span class="label">Days to go</span>
+  </div>
+  <div class="target">Target: <strong>Sunday, March 21, 2027</strong>, 00:00 Eastern</div>
+</section>
+<div class="side">
+  <section class="panel met">
+    <div class="metrow"><span class="label">Mission elapsed time</span><b id="met">--w -d</b></div>
+    <div class="bar"><span id="bar"></span></div>
+    <div class="ticks"><span>0w</span><span>13w</span><span>28w</span><span>40w</span></div>
+    <div class="metrow"><span class="label">Flight phase</span><em id="phase">&nbsp;</em></div>
+  </section>
+  <section class="panel events" id="events">
+    <div class="ev" data-day="196"><span class="name">Third trimester begins</span><span class="t">&nbsp;</span><span class="when">Week 28 · Dec 27, 2026</span></div>
+    <div class="ev" data-day="259"><span class="name">Early term</span><span class="t">&nbsp;</span><span class="when">Week 37 · Feb 28, 2027</span></div>
+    <div class="ev" data-day="273"><span class="name">Full term</span><span class="t">&nbsp;</span><span class="when">Week 39 · Mar 14, 2027</span></div>
+    <div class="ev" data-day="280"><span class="name">Estimated due date</span><span class="t">&nbsp;</span><span class="when">Week 40 · Mar 21, 2027</span></div>
+  </section>
+</div>
+</div>
+<script>
+(function(){
+  var DAY=86400000;
+  var LMP=Date.UTC(2026,5,14,4,0,0);      // June 14, 2026 00:00 Eastern
+  var DUE=Date.UTC(2027,2,21,4,0,0);      // March 21, 2027 00:00 Eastern
+  var $=function(i){return document.getElementById(i)};
+  function tick(){
+    var now=Date.now(), diff=DUE-now, past=diff<0, a=Math.abs(diff), days=Math.floor(a/DAY);
+    $('sign').textContent=past?'T-PLUS':'T-MINUS';
+    $('status').textContent=past?'AWAITING LIFTOFF':'GO FOR LAUNCH';
+    $('d').textContent=days;
+    $('wk').textContent=Math.floor(days/7);
+    $('wd').textContent=days%7;
+    $('wd').nextElementSibling.textContent=past?'Days past target':'Days to go';
+    var gd=Math.max(0,Math.floor((now-LMP)/DAY));
+    $('met').textContent=Math.floor(gd/7)+'w '+(gd%7)+'d';
+    $('bar').style.width=Math.min(100,gd/280*100).toFixed(1)+'%';
+    $('phase').textContent=gd<91?'First trimester':gd<196?'Second trimester':gd<280?'Third trimester':'Past target date';
+    var evs=document.querySelectorAll('#events .ev');
+    for(var i=0;i<evs.length;i++){
+      var ms=LMP+evs[i].getAttribute('data-day')*DAY-now, t=evs[i].querySelector('.t');
+      t.textContent=ms<=0?'COMPLETE':'T-'+Math.floor(ms/DAY)+'d';
+    }
+  }
+  tick(); setInterval(tick,60000);
+})();
+</script>
+</body>
+</html>
