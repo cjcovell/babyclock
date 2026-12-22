@@ -10,45 +10,49 @@
      address, on other files in the repo, or on web fonts. Dates are repeated from index.html:
      change LMP, DUE and the milestone text in both files. -->
 <style>
+/* Laid out in whole pixels for an 800 x 480, 1-bit panel. The panel has no grey, so any stroke that
+   lands between two pixels is dropped: keep every size, gap and line height an integer, and keep
+   small text bold so each stem covers at least one full pixel column. */
 :root{
-  --u:1vw; --f1:14px; --f2:18px; --f3:22px;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,"DejaVu Sans Mono","Liberation Mono","Courier New",monospace;
   --sans:"IBM Plex Sans Condensed","Helvetica Neue","Arial Narrow",Arial,"Liberation Sans",sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html,body{height:100vh;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--sans)}
-.frame{height:100%;padding:calc(var(--u)*2) calc(var(--u)*2.5);display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;gap:calc(var(--u)*2) calc(var(--u)*2.5)}
-.label{font:600 max(calc(var(--u)*1.05),var(--f1))/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
-.panel{border:2px solid #000;border-radius:calc(var(--u)*1);padding:calc(var(--u)*1.8)}
+html,body{width:800px;height:480px;margin:0;overflow:hidden;background:#fff;color:#000;font-family:var(--sans);text-rendering:optimizeSpeed;font-kerning:none}
+.frame{width:800px;height:480px;padding:16px 20px;display:grid;grid-template-columns:400px 340px;grid-template-rows:24px 410px;gap:14px 20px}
+.label{font:700 14px/16px var(--mono);letter-spacing:1px;text-transform:uppercase}
+.panel{border:2px solid #000;border-radius:8px}
 header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
-h1{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--sans);margin:0;letter-spacing:.02em}
-.status{display:flex;align-items:center;gap:calc(var(--u)*.8);font:700 max(calc(var(--u)*1.2),var(--f1))/1 var(--mono);letter-spacing:.06em;white-space:nowrap}
-.status i{width:max(calc(var(--u)*.9),8px);height:max(calc(var(--u)*.9),8px);border-radius:50%;background:#000}
-.clock{display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:calc(var(--u)*2.2)}
-.sign{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--mono);letter-spacing:.1em;margin-top:calc(var(--u)*1.2)}
-.cell{border:2px solid #000;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.8) calc(var(--u)*.3) calc(var(--u)*1.3);display:flex;flex-direction:column;gap:calc(var(--u)*1.1);align-items:center}
-.cell b{font:600 calc(var(--u)*17)/1 var(--mono);font-variant-numeric:tabular-nums}
-.weeks{display:flex;justify-content:center;align-items:baseline;gap:calc(var(--u)*1.2);border:2px solid #000;border-radius:calc(var(--u)*.8);padding:calc(var(--u)*1.3)}
-.weeks b{font:600 calc(var(--u)*4.2)/1 var(--mono);font-variant-numeric:tabular-nums}
-.weeks b+.label{margin-right:calc(var(--u)*1.6)}
-.weeks .label{font-size:max(calc(var(--u)*1.3),var(--f1))}
-.target{font:500 max(calc(var(--u)*1.4),15px)/1.3 var(--sans);white-space:nowrap}
+h1{font:700 22px/24px var(--sans);margin:0}
+.status{display:flex;align-items:center;gap:8px;font:700 14px/16px var(--mono);letter-spacing:1px;white-space:nowrap}
+.status i{width:8px;height:8px;border-radius:50%;background:#000}
+.clock{padding:16px;text-align:center}
+.sign{font:700 24px/26px var(--mono);letter-spacing:2px;margin-top:8px}
+.cell{margin-top:18px;border:2px solid #000;border-radius:6px;padding:14px 0 12px}
+.cell b{display:block;font:700 136px/136px var(--mono);font-variant-numeric:tabular-nums}
+.cell .label{display:block;margin-top:8px}
+.weeks{margin-top:18px;display:flex;justify-content:center;align-items:baseline;gap:10px;border:2px solid #000;border-radius:6px;padding:10px 0;height:58px}
+.weeks b{font:700 34px/34px var(--mono);font-variant-numeric:tabular-nums}
+.weeks b+.label{margin-right:12px}
+.target{margin-top:20px;font:600 16px/20px var(--sans);white-space:nowrap}
 .target strong{font-weight:700}
-.side{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);min-height:0;min-width:0}
-.met{display:flex;flex-direction:column;gap:calc(var(--u)*1.2)}
-.metrow{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--u)*1)}
-.metrow b{font:600 max(calc(var(--u)*2.6),var(--f3))/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.metrow em{font:600 max(calc(var(--u)*1.5),var(--f2))/1 var(--sans);font-style:normal;white-space:nowrap}
-.bar{height:max(calc(var(--u)*1),8px);border-radius:calc(var(--u)*.5);border:2px solid #000;overflow:hidden}
+.side{display:flex;flex-direction:column;gap:12px}
+.met{height:134px;padding:15px 14px}
+.metrow{display:flex;justify-content:space-between;align-items:center;height:24px}
+.metrow+.bar{margin-top:10px}
+.metrow b{font:700 22px/24px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.metrow em{font:700 20px/22px var(--sans);font-style:normal;white-space:nowrap}
+.metrow:last-child{height:22px;margin-top:10px}
+.bar{height:10px;border-radius:5px;border:2px solid #000;overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:#000}
-.ticks{display:flex;justify-content:space-between;font:600 max(calc(var(--u)*.95),var(--f1))/1 var(--mono)}
-.events{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:calc(var(--u)*.6) calc(var(--u)*1.8)}
-.ev{flex:1;display:grid;grid-template-columns:1fr auto;align-content:center;gap:calc(var(--u)*.4) calc(var(--u)*1);border-bottom:2px solid #000}
+.ticks{margin-top:8px;display:flex;justify-content:space-between;font:700 14px/16px var(--mono)}
+.events{height:264px;padding:2px 14px}
+.ev{height:64px;padding-top:11px;display:grid;grid-template-columns:1fr auto;align-content:start;gap:2px 8px;border-bottom:2px solid #000}
 .ev:last-child{border-bottom:0}
-.ev .name{font:600 max(calc(var(--u)*1.6),var(--f2))/1.2 var(--sans)}
-.ev .when{font:600 max(calc(var(--u)*1.05),var(--f1))/1.2 var(--mono)}
-.ev .t{grid-row:span 2;align-self:center;font:700 max(calc(var(--u)*1.6),var(--f2))/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev .name{font:700 20px/22px var(--sans);white-space:nowrap}
+.ev .when{font:700 15px/16px var(--mono)}
+.ev .t{grid-row:span 2;align-self:center;font:700 16px/18px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -67,7 +71,7 @@ h1{font:600 max(calc(var(--u)*2.4),var(--f3))/1 var(--sans);margin:0;letter-spac
     <b id="wk">--</b><span class="label">Weeks</span>
     <b id="wd">-</b><span class="label">Days to go</span>
   </div>
-  <div class="target">Target: <strong>Sunday, March 21, 2027</strong>, 00:00 Eastern</div>
+  <div class="target">Target: <strong>Sunday, March 21, 2027</strong>, 00:00 ET</div>
 </section>
 <div class="side">
   <section class="panel met">
