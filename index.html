@@ -62,8 +62,8 @@ html[data-mode=auto] body{overflow-x:hidden}
 html[data-mode=auto] .stage{width:100%;max-width:1440px;container-type:inline-size}
 html[data-mode=auto] .frame{--f1:10px;--f2:12px;--f3:16px;--fp:6px;min-height:min(var(--sh),56.25cqw)}
 
-/* Auto mode on a phone in portrait (or any narrow window): one column, page may scroll. */
-@media (max-width:599px),(orientation:portrait) and (max-width:899px){
+/* Auto mode on a phone in portrait (or any window under 600 px): one column, page may scroll. */
+@media (max-width:599px){
   html[data-mode=auto] body{align-items:start}
   html[data-mode=auto] .stage{max-width:660px}
   html[data-mode=auto] .frame{--u:1.6cqw;--f1:11px;--f2:15px;--f3:19px;--fp:9px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;min-height:0;gap:calc(var(--u)*2.5)}
